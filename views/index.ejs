@@ -1,0 +1,325 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Box</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            height: 85vh;
+            max-height: 800px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 15px 15px 0 0;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            background-color: #f9f9f9;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input[type="text"]::placeholder {
+            color: #999;
+        }
+
+        #username {
+            flex: 0 0 40%;
+        }
+
+        #newmsg {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        #btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        #btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        #btn:active {
+            transform: translateY(0);
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .messages-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .messages-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        #msglist {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #msglist li {
+            padding: 12px 15px;
+            border-radius: 10px;
+            word-wrap: break-word;
+            word-break: break-word;
+            max-width: 85%;
+            line-height: 1.5;
+            font-size: 15px;
+            animation: slideIn 0.3s ease;
+        }
+
+        #msglist li:nth-child(odd) {
+            background: #667eea;
+            color: white;
+            align-self: flex-end;
+            border-radius: 18px 18px 5px 18px;
+        }
+
+        #msglist li:nth-child(even) {
+            background: #e0e7ff;
+            color: #333;
+            align-self: flex-start;
+            border-radius: 18px 18px 18px 5px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #typing {
+            font-size: 13px;
+            color: #999;
+            font-style: italic;
+            margin-left: 5px;
+            display: none;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        #startchat {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .chat-container {
+                max-height: 90vh;
+            }
+
+            .chat-header {
+                padding: 15px;
+                font-size: 24px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            #username {
+                flex: 1;
+            }
+
+            #newmsg {
+                flex: 1;
+            }
+
+            #btn {
+                width: 100%;
+            }
+
+            #msglist li {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">💬 Chat Box</div>
+        
+        <div class="chat-input-container">
+            <input id="startchat" type="hidden" data-roomid="<%= id %>"></input>
+            <div class="input-group">
+                <input type="text" id="username" placeholder="Enter your username...">
+                <input type="text" id="newmsg" placeholder="Type a message...">
+                <button id="btn">Send</button>
+            </div>
+            <span id="typing">✍️ Someone is typing...</span>
+        </div>
+
+        <div class="messages-container">
+            <ul id="msglist">
+                <% for(let i=0; i < chats.length; i++) { %>
+                    <li><strong><%= chats[i].user %>:</strong> <%= chats[i].content %></li>
+                <% } %>
+            </ul>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+    // this object will be used to communicate with the server
+
+var socket = io();
+let startchat = document.getElementById('startchat');
+
+let receiveTypingId = null;
+let typingId = null;
+
+let btn = document.getElementById('btn');
+let spanTyping = document.getElementById('typing');
+spanTyping.style.display ='none';
+let inputMsg = document.getElementById('newmsg');
+let username = document.getElementById('username');
+let msgList = document.getElementById('msglist');
+
+// client side event listener
+
+socket.emit('join_room',{
+    roomid:startchat.getAttribute('data-roomid')
+})
+btn.onclick = function exec(){
+    socket.emit('msg_send',{
+        msg: inputMsg.value,
+        username: username.value,
+         roomid: startchat.getAttribute('data-roomid')
+    });
+    inputMsg.value = '';
+    spanTyping.style.display = 'none';
+}
+
+
+socket.on('msg_recieved', (data) => {
+    let limsg = document.createElement('li');
+    limsg.innerText = `${data.username}: ${data.msg}`;
+    msgList.appendChild(limsg);
+})
+
+socket.on('someone_typing', (data) => {
+spanTyping.style.display = 'block';
+  clearTimeout(receiveTypingId);
+   receiveTypingId = setTimeout(() => {
+      spanTyping.style.display = 'none';
+   }, 1000);
+
+})
+//login of typing in the froented
+
+inputMsg.addEventListener('keypress', function(event){
+
+    socket.emit('typing',{
+         roomid: startchat.getAttribute('data-roomid'),
+    })
+    clearTimeout(typingId);
+   typingId = setTimeout(() => {
+      spanTyping.style.display = 'none';
+   }, 1000);
+})
+
+inputMsg.addEventListener('blur', function(){
+    spanTyping.style.display = 'none';
+})
+</script>
+</body>
+</html>

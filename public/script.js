@@ -1,15 +1,23 @@
 // this object will be used to communicate with the server
 
+
 var socket = io();
 
 let btn = document.getElementById('btn');
-btn.onclick = function exec(){
-    socket.emit('from_client');
-}
-socket.on('from_server', () => {
-   
-const div = document.createElement('div');
-div.innerText = 'New event from the the sever';
 
-document.body.appendChild(div);
+let inputMsg = document.getElementById('newmsg');
+let msgList = document.getElementById('msglist');
+
+// client side event listener
+
+btn.onclick = function exec(){
+    socket.emit('msg_send',{
+        msg: inputMsg.value
+    });
+}
+
+socket.on('msg_recieved', (data) => {
+    let limsg = document.createElement('li');
+    limsg.innerText = data.msg;
+    msgList.appendChild(limsg);
 })
